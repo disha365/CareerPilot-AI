@@ -6,9 +6,35 @@ def analyze_job_description(job_description: str):
 
     skills = extract_skills(job_description)
 
-    # Remove duplicate words while preserving order
-    words = job_description.split()
-    keywords = list(dict.fromkeys(words))[:15]
+    # Improved keyword extraction
+    stop_words = {
+        "the", "and", "or", "on", "in", "with", "for",
+        "to", "of", "a", "an", "is", "are", "will",
+        "work", "working", "job", "description",
+        "project", "overview", "required", "skills",
+        "experience", "good", "strong", "knowledge",
+        "based", "using", "develop", "development"
+    }
+
+    words = re.findall(
+        r'\b[a-zA-Z][a-zA-Z0-9+#.]*\b',
+        job_description
+    )
+
+    keywords = []
+
+    for word in words:
+        clean_word = word.strip()
+
+        if (
+            clean_word.lower() not in stop_words
+            and len(clean_word) > 2
+        ):
+            keywords.append(clean_word)
+
+    # Remove duplicates while preserving order
+    keywords = list(dict.fromkeys(keywords))[:15]
+
 
     # Find experience like "0-2 years", "3+ years", etc.
     experience_match = re.search(
